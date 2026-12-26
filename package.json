@@ -1,0 +1,8 @@
+{
+  "name": "create-npm-ws-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "bin": "./index.mjs",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" }
+}
