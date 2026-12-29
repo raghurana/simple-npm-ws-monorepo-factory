@@ -1,6 +1,6 @@
 {
   "name": "new-npm-mono-rr",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Scaffold an npm workspaces TypeScript monorepo in the current directory",
   "repository": {
     "type": "git",
