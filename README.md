@@ -23,15 +23,20 @@ To pick up upstream template changes, update the SHA and publish a new version.
 
 ## Publishing
 
+From a clean `main`:
+
 ```sh
-npm version patch
-git push --follow-tags
+npm run release
 ```
 
-Pushing a `v*` tag runs `.github/workflows/publish.yml`, which tests and then
-publishes to npm. It authenticates with short-lived OIDC credentials
-([trusted publishing](https://docs.npmjs.com/trusted-publishers)), so no npm
-token is stored in GitHub.
+This bumps the patch version, commits, tags and pushes. For a minor or major
+release, run `npm version minor` (or `major`) and `git push --follow-tags`.
+
+Every push to `main` runs `.github/workflows/publish.yml`, which tests and then
+publishes if the version in `package.json` isn't on npm yet. Pushes without a
+version bump only run the tests. The workflow authenticates with short-lived
+OIDC credentials ([trusted publishing](https://docs.npmjs.com/trusted-publishers)),
+so no npm token is stored in GitHub.
 
 ### One-time setup
 

@@ -2,7 +2,7 @@ name: Publish
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
 
 permissions:
   contents: read
@@ -32,4 +32,11 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - run: npm publish --ignore-scripts
+      - name: Publish if this version is new
+        run: |
+          package=$(node -p "const p = require('./package.json'); p.name + '@' + p.version")
+          if [ -n "$(npm view "$package" version 2>/dev/null)" ]; then
+            echo "$package is already published; run 'npm run release' to publish a new version."
+          else
+            npm publish --ignore-scripts
+          fi
