@@ -24,9 +24,25 @@ To pick up upstream template changes, update the SHA and publish a new version.
 ## Publishing
 
 ```sh
-npm login
 npm version patch
-npm publish
+git push --follow-tags
 ```
 
-`npm publish` runs the tests first, which scaffold and install the real template.
+Pushing a `v*` tag runs `.github/workflows/publish.yml`, which tests and then
+publishes to npm. It authenticates with short-lived OIDC credentials
+([trusted publishing](https://docs.npmjs.com/trusted-publishers)), so no npm
+token is stored in GitHub.
+
+### One-time setup
+
+Needs npm 11.15+ and 2FA on your npm account.
+
+```sh
+npm login
+npm publish # the package must exist before it can trust a workflow
+npm trust github new-npm-mono-rr --repo raghurana/simple-npm-ws-monorepo-factory --file publish.yml --allow-publish
+```
+
+Release through the workflow within 2 days, or npm expires the trust. Then, in
+the package's npm settings under **Publishing access**, choose **Require
+two-factor authentication and disallow tokens**.
