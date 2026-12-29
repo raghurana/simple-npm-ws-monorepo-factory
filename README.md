@@ -1,43 +1,32 @@
-# newmono
+# new-npm-mono-rr
 
-Requires Node.js 22+, npm, Git and network access to GitHub.
-
-## Zsh setup
-
-Add this function to `~/.zshrc`. Adjust the path if you keep the scaffold
-project elsewhere.
-
-```zsh
-function newmono() {
-    node "$HOME/Code/Personal/create-npm-ws-monorepo/index.mjs" "$@"
-}
-```
-
-Open a new terminal or run `source ~/.zshrc` to use it in the current shell.
+Scaffolds an npm workspaces TypeScript monorepo in the current directory.
+Requires Node.js 22+, npm, Git, tar and network access to GitHub.
 
 ## Usage
 
-From the desired parent folder:
-
 ```sh
-newmono loans-review
-newmono another-project basic --skip-install
+mkdir my-new-app && cd my-new-app
+npx new-npm-mono-rr
 ```
 
-Use a lowercase npm name without a scope or path. Existing paths are rejected.
-The CLI exports the selected revision into a fresh Git repo, sets the project
-name in both npm files, creates `apps/` beside `libs/`, and runs `npm ci`
-unless skipped. Git omits empty folders from commits. To add a CLI app later,
-run `npm run new:cli` inside the generated repo.
+Existing files, such as notes in `.docs/`, are left alone. If any template file
+already exists, the CLI lists the conflicts and writes nothing. The project is
+named after the directory, made npm-safe (`My App` becomes `my-app`). The CLI
+then runs `git init` and `npm ci`. To add an app, run `npm run new:cli`.
 
 ## Templates
 
-Add another key to `templates.json` with a trusted Git repository URL and
-full commit SHA. Use `newmono my-project <key>` to select it. To update
-`basic`, review the upstream changes and replace its SHA.
+`templates.json` maps template names to a public GitHub repository and a full commit SHA. `basic` is the default; select another with `npx new-npm-mono-rr <name>`. Templates need a current `package-lock.json`.
 
-Templates should declare `apps/*` and `libs/*` workspaces, leave `apps/`
-empty, and include a current npm lockfile with `packages[""]`. Installation
-can execute template lifecycle scripts.
+To pick up upstream template changes, update the SHA and publish a new version.
 
-Run `npm test` here to check the CLI against the pinned GitHub template.
+## Publishing
+
+```sh
+npm login
+npm version patch
+npm publish
+```
+
+`npm publish` runs the tests first, which scaffold and install the real template.

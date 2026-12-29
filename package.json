@@ -1,8 +1,24 @@
 {
-  "name": "create-npm-ws-monorepo",
+  "name": "new-npm-mono-rr",
   "version": "0.1.0",
-  "private": true,
-  "bin": "./index.mjs",
-  "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test" }
+  "description": "Scaffold an npm workspaces TypeScript monorepo in the current directory",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raghurana/simple-npm-ws-monorepo-factory.git"
+  },
+  "type": "module",
+  "bin": {
+    "new-npm-mono-rr": "index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "templates.json"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  }
 }

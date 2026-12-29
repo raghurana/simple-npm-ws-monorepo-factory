@@ -1,34 +1,38 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
 const cli = join(import.meta.dirname, 'index.mjs');
 
-test('creates a fresh workspace and refuses to overwrite it', (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), 'newmono test-'));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  const name = 'test-workspace';
-  const root = join(cwd, name);
-  execFileSync(process.execPath, [cli, name, '--skip-install'], { cwd });
-  const read = file => JSON.parse(readFileSync(join(root, file), 'utf8'));
-  assert.equal(read('package.json').name, name);
-  assert.equal(read('package-lock.json').name, name);
-  assert.equal(read('package-lock.json').packages[''].name, name);
-  assert.deepEqual(readdirSync(join(root, 'apps')), []);
-  assert.equal(read('libs/shared/package.json').name, 'shared');
-  assert.equal(execFileSync('git', ['remote'], { cwd: root }).length, 0);
-  const retry = spawnSync(process.execPath, [cli, name, 'basic'], { cwd });
-  assert.equal(retry.status, 1);
-  assert.match(retry.stderr.toString(), /already exists/);
-});
+test('scaffolds into cwd, named after it, without touching existing files', (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'mono-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const cwd = join(temp, 'My App');
+  mkdirSync(join(cwd, '.docs'), { recursive: true });
+  writeFileSync(join(cwd, '.docs/notes.md'), 'mine');
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+  const read = (file) => JSON.parse(readFileSync(join(cwd, file), 'utf8'));
 
-test('rejects missing names, paths and unknown templates', () => {
-  for (const args of [[], ['../outside'], ['example', 'unknown']]) {
-    const result = spawnSync(process.execPath, [cli, ...args]);
-    assert.equal(result.status, 1);
-    assert.match(result.stderr.toString(), /Usage:|lowercase npm|Unknown template/);
+  assert.match(run('unknown').stderr, /Usage:/);
+
+  for (const file of ['libs', 'package.json']) writeFileSync(join(cwd, file), 'mine');
+  const conflict = run();
+  assert.equal(conflict.status, 1);
+  assert.match(conflict.stderr, /already exist:\nlibs\npackage\.json\n$/);
+  assert.ok(!existsSync(join(cwd, 'tools')));
+  for (const file of ['libs', 'package.json']) {
+    assert.equal(readFileSync(join(cwd, file), 'utf8'), 'mine');
+    rmSync(join(cwd, file));
   }
+
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read('package.json').name, 'my-app');
+  assert.equal(read('package-lock.json').name, 'my-app');
+  assert.equal(read('package-lock.json').packages[''].name, 'my-app');
+  for (const path of ['.git', 'apps', 'libs', 'node_modules']) assert.ok(existsSync(join(cwd, path)), path);
+  assert.equal(readFileSync(join(cwd, '.docs/notes.md'), 'utf8'), 'mine');
 });
